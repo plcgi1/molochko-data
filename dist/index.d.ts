@@ -11,6 +11,7 @@ import * as _orgConstants from './org';
 import * as _milkEnums from './milk';
 import * as _notificationEnums from './notification';
 import * as _herdKpi from './herd-kpi';
+import * as _healthEnums from './health';
 import * as _dateHelpers from './helpers/date';
 export declare const enums: {
     BREED: typeDefinitions.EnumItem[];
@@ -57,5 +58,6 @@ export declare const orgEnums: typeof _orgConstants.enums;
 export declare const milkEnums: typeof _milkEnums.enums;
 export declare const notificationEnums: typeof _notificationEnums.enums;
 export declare const herdKpiEnums: typeof _herdKpi.enums;
+export declare const healthEnums: typeof _healthEnums.enums;
 export declare const dateHelpers: typeof _dateHelpers;
 export * as event from './event';

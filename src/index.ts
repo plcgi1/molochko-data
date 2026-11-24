@@ -13,6 +13,7 @@ import * as _orgConstants from './org';
 import * as _milkEnums from './milk';
 import * as _notificationEnums from './notification';
 import * as _herdKpi from './herd-kpi';
+import * as _healthEnums from './health';
 import * as _dateHelpers from './helpers/date';
 import * as _orgEnums from './org';
 
@@ -31,6 +32,7 @@ export const orgEnums = _orgEnums.enums;
 export const milkEnums = _milkEnums.enums;
 export const notificationEnums = _notificationEnums.enums;
 export const herdKpiEnums = _herdKpi.enums;
+export const healthEnums = _healthEnums.enums;
 export const dateHelpers = _dateHelpers;
 
 export * as event from './event';

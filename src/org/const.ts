@@ -12,6 +12,9 @@ export const CDefaultOrgSettings = {
     periodInseminationAfterOpenRecheck: [18, 24],
     periodAbortAfterPregnantRecheck: [30, 60],
   },
+  health: {
+    youngAgeDays: 180, // an animal younger than this is young stock
+  },
   reports: {
     pagingPeriod: 21, // days
     vwp: {

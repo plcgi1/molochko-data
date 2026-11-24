@@ -81,6 +81,7 @@ export enum DISEASES_ENUM {
   DIPEPSIA = 'dipepsia', // Дипепсия
   SYNCHRONIZATION = 'synchronization', // Синхронизация
   OTHER = 'other', // Иное
+  NAVEL_DISEASE = 'navel_disease', // Болезнь пупка
 }
 
 export enum MEDMETHOD_ENUM {
@@ -111,6 +112,7 @@ export enum EVENT_TYPES_ENUM {
   // sinchronizatsia = 'sinchronizatsia', // СИНХРОНИЗАЦИЯ
   transferOut = 'transferOut', // выбытие
   treatment = 'treatment', // лечение
+  diagnosis = 'diagnosis', // диагноз
 
   retagging = 'retagging', // перебирковка
   changeGroup = 'changeGroup', // смена группы
@@ -130,6 +132,7 @@ export const EVENT_GROUP_BY_TYPE: Record<EVENT_TYPES_ENUM, EVENT_GROUPS> = {
   [EVENT_TYPES_ENUM.neosem]: EVENT_GROUPS.lifecycle,
   [EVENT_TYPES_ENUM.calving]: EVENT_GROUPS.lifecycle,
   [EVENT_TYPES_ENUM.treatment]: EVENT_GROUPS.veterinary,
+  [EVENT_TYPES_ENUM.diagnosis]: EVENT_GROUPS.veterinary,
   [EVENT_TYPES_ENUM.perevod]: EVENT_GROUPS.movement,
   [EVENT_TYPES_ENUM.changeGroup]: EVENT_GROUPS.movement,
   [EVENT_TYPES_ENUM.transferOut]: EVENT_GROUPS.movement, // выбытие
