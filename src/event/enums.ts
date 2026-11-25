@@ -93,6 +93,14 @@ export enum MEDMETHOD_ENUM {
   INTRAVENOUSLY = 'intravenously', // внутривенно
   INTRAUTERINE = 'intrauterine', // внутриматочно
   INTRAVAGINALLY = 'intravaginally', // внутривагинально
+  TOPICALLY = 'topically', // наружно
+  OPHTHALMICALLY = 'ophthalmically', // в глаз
+  PROCEDURE = 'procedure', // манипуляция
+}
+
+export enum PROTOCOL_STATUS_ENUM {
+  active = 'active', // можно назначать
+  disabled = 'disabled', // нельзя назначать, история сохраняется
 }
 
 export enum EVENT_TYPES_ENUM {
