@@ -1,3 +1,5 @@
+import { CATTLE_HEALTH_DEFAULTS } from '../health/const';
+
 export const CDefaultOrgSettings = {
   events: {
     periodInsemenationAfterLastCalving: [40, 60],
@@ -12,9 +14,8 @@ export const CDefaultOrgSettings = {
     periodInseminationAfterOpenRecheck: [18, 24],
     periodAbortAfterPregnantRecheck: [30, 60],
   },
-  health: {
-    youngAgeDays: 180, // an animal younger than this is young stock
-  },
+  // youngAgeDays, bands, youngBands, risk and norms of cattle (docs/species-defaults.md section 2.5)
+  health: CATTLE_HEALTH_DEFAULTS,
   reports: {
     pagingPeriod: 21, // days
     vwp: {

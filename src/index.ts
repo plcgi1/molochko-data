@@ -33,6 +33,7 @@ export const milkEnums = _milkEnums.enums;
 export const notificationEnums = _notificationEnums.enums;
 export const herdKpiEnums = _herdKpi.enums;
 export const healthEnums = _healthEnums.enums;
+export const healthConstants = _healthEnums.constants;
 export const dateHelpers = _dateHelpers;
 
 export * as event from './event';

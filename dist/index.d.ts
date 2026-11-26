@@ -59,5 +59,6 @@ export declare const milkEnums: typeof _milkEnums.enums;
 export declare const notificationEnums: typeof _notificationEnums.enums;
 export declare const herdKpiEnums: typeof _herdKpi.enums;
 export declare const healthEnums: typeof _healthEnums.enums;
+export declare const healthConstants: typeof _healthEnums.constants;
 export declare const dateHelpers: typeof _dateHelpers;
 export * as event from './event';

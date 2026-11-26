@@ -23,7 +23,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.event = exports.dateHelpers = exports.healthEnums = exports.herdKpiEnums = exports.notificationEnums = exports.milkEnums = exports.orgEnums = exports.orgConstants = exports.eqEnums = exports.eventEnums = exports.animalEnums = exports.animalForEventFilters = exports.importEnums = exports.animalTagEnums = exports.customListEnums = exports.types = exports.rolePermissions = exports.enums = void 0;
+exports.event = exports.dateHelpers = exports.healthConstants = exports.healthEnums = exports.herdKpiEnums = exports.notificationEnums = exports.milkEnums = exports.orgEnums = exports.orgConstants = exports.eqEnums = exports.eventEnums = exports.animalEnums = exports.animalForEventFilters = exports.importEnums = exports.animalTagEnums = exports.customListEnums = exports.types = exports.rolePermissions = exports.enums = void 0;
 const dataEnums = __importStar(require("./enums"));
 const breed_1 = require("./breed");
 const typeDefinitions = __importStar(require("./types"));
@@ -58,5 +58,6 @@ exports.milkEnums = _milkEnums.enums;
 exports.notificationEnums = _notificationEnums.enums;
 exports.herdKpiEnums = _herdKpi.enums;
 exports.healthEnums = _healthEnums.enums;
+exports.healthConstants = _healthEnums.constants;
 exports.dateHelpers = _dateHelpers;
 exports.event = __importStar(require("./event"));
