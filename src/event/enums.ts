@@ -103,6 +103,12 @@ export enum PROTOCOL_STATUS_ENUM {
   disabled = 'disabled', // нельзя назначать, история сохраняется
 }
 
+/** Status of a worklist plan (worklist_plan.planStatus). */
+export enum WORKLIST_PLAN_STATUS_ENUM {
+  active = 'active', // план собирает животных и виден в ленте
+  disabled = 'disabled', // отменён пользователем или список удалён; строки и события сохраняются
+}
+
 export enum EVENT_TYPES_ENUM {
   calving = 'calving', // ОТЕЛ ----- addTocalendar
   recheck = 'recheck', // ПЕРЕПРОВЕРИТЬ * ----- addTocalendar
@@ -148,6 +154,40 @@ export const EVENT_GROUP_BY_TYPE: Record<EVENT_TYPES_ENUM, EVENT_GROUPS> = {
   [EVENT_TYPES_ENUM.biometry]: EVENT_GROUPS.other,
   [EVENT_TYPES_ENUM.retagging]: EVENT_GROUPS.other,
 };
+
+/**
+ * Whether a type can be planned on a saved working list. A Record, so a new
+ * EVENT_TYPES_ENUM value must decide. Calving, abort, neosem and legacy prodazha
+ * are lifecycle facts, not planned work.
+ */
+export const EVENT_PLANNABLE_BY_TYPE: Record<EVENT_TYPES_ENUM, boolean> = {
+  [EVENT_TYPES_ENUM.calving]: false,
+  [EVENT_TYPES_ENUM.recheck]: true,
+  [EVENT_TYPES_ENUM.ohota]: true,
+  [EVENT_TYPES_ENUM.insemenation]: true,
+  [EVENT_TYPES_ENUM.perevod]: true,
+  [EVENT_TYPES_ENUM.suhostoi]: true,
+  [EVENT_TYPES_ENUM.abort]: false,
+  [EVENT_TYPES_ENUM.neosem]: false,
+  [EVENT_TYPES_ENUM.prodazha]: false,
+  [EVENT_TYPES_ENUM.pozSuhostoi]: true,
+  [EVENT_TYPES_ENUM.biometry]: true,
+  [EVENT_TYPES_ENUM.transferOut]: true,
+  [EVENT_TYPES_ENUM.treatment]: true,
+  [EVENT_TYPES_ENUM.diagnosis]: true,
+  [EVENT_TYPES_ENUM.retagging]: true,
+  [EVENT_TYPES_ENUM.changeGroup]: true,
+};
+
+/** Event types a plan may use, in EVENT_TYPES_ENUM order. */
+export const PLANNABLE_EVENT_TYPES = Object.values(EVENT_TYPES_ENUM).filter(
+  (type) => EVENT_PLANNABLE_BY_TYPE[type],
+);
+
+/** Event types a plan may not use, in EVENT_TYPES_ENUM order. */
+export const NON_PLANNABLE_EVENT_TYPES = Object.values(EVENT_TYPES_ENUM).filter(
+  (type) => !EVENT_PLANNABLE_BY_TYPE[type],
+);
 
 /** Event types of each group, in EVENT_GROUP_BY_TYPE order. */
 export const EVENT_BY_GROUPS = Object.values(EVENT_GROUPS).reduce(

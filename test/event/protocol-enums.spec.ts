@@ -21,3 +21,9 @@ describe('protocol enums', () => {
     ]);
   });
 });
+
+describe('worklist plan enums', () => {
+  it('has the two statuses of a plan', () => {
+    expect(Object.values(eventEnums.WORKLIST_PLAN_STATUS_ENUM)).toEqual(['active', 'disabled']);
+  });
+});

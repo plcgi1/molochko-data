@@ -39,3 +39,13 @@ export enum COW_STATUS_ENUM {
   transferout = 'transferout', // выбыла
   estrous = 'estrous', // охота
 }
+
+// Stage of life of a female animal, species-neutral; labels per species live in the frontend i18n
+// (cattle: calf, heifer, pregnant heifer, first-calf cow, cow). Males have no stage
+export enum AGE_STATUS_ENUM {
+  young = 'young',
+  maiden = 'maiden',
+  pregnantMaiden = 'pregnantMaiden',
+  primiparous = 'primiparous',
+  multiparous = 'multiparous',
+}
