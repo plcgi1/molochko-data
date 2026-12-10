@@ -11,6 +11,8 @@ export const CDefaultOrgSettings = {
     periodFirstHeatAfterBirth: [300, 450],
     periodInsemenationAfterOhota: [0, 1],
     periodForRecheckAfterInsemenation: [30, 220],
+    // days after the end of an HDR period before its PR and CR are shown (ADR-0005)
+    reproductionOutcomeDays: 40,
     periodInseminationAfterOpenRecheck: [18, 24],
     periodAbortAfterPregnantRecheck: [30, 60],
   },
