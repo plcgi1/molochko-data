@@ -1,169 +1,116 @@
 import { filter } from '../../src/event';
-import { ANIMAL_GENDER_ENUM, COW_STATUS } from '../../src/enums';
-import { IAnimal } from '../../src/types';
+import { AnimalEventFilterAnimal } from '../../src/event/animal-event-filter';
+import { ANIMAL_GENDER_ENUM, BULL_STATUS_ENUM, COW_STATUS_ENUM } from '../../src/animals/enums';
 import { EVENT_TYPES_ENUM } from '../../src/event';
 
-function getYoungDob() {
-  const d = new Date();
-  d.setMonth(d.getMonth() - 9);
-  return d;
+const TODAY = new Date('2026-12-19T00:00:00.000Z');
+// root organization settings
+const SETTINGS = { minInsemenationAgeDays: 540 };
+
+function cow(status: COW_STATUS_ENUM, dob = '2022-12-12'): AnimalEventFilterAnimal {
+  return { status, gender: ANIMAL_GENDER_ENUM.cow, dob: new Date(dob) };
 }
-const animals: IAnimal[] = [
-  {
-    id: '1',
-    orgId: '123',
-    name: 'Федька',
-    animalId: '234234234',
-    isoId: '234234234',
-    regId: '234234234',
-    activometrId: '234234234',
-    status: COW_STATUS.BRED,
-    gender: ANIMAL_GENDER_ENUM.bull,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '2',
-    orgId: '123',
-    name: 'Машка',
-    animalId: '123123123',
-    isoId: '123123123',
-    regId: '123123123',
-    activometrId: '123123123',
-    status: COW_STATUS.BRED,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '3',
-    orgId: '123',
-    name: 'Дуся',
-    animalId: '345345345',
-    isoId: '345345345',
-    regId: '345345345',
-    activometrId: '345345345',
-    status: COW_STATUS.HEIFER,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '4',
-    orgId: '123',
-    name: 'Боба',
-    animalId: '456456456',
-    isoId: '456456456',
-    regId: '456456456',
-    activometrId: '456456456',
-    status: COW_STATUS.OPEN,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '5',
-    orgId: '123',
-    name: 'Киса',
-    animalId: '567567567',
-    isoId: '567567567',
-    regId: '567567567',
-    activometrId: '567567567',
-    status: COW_STATUS.FRESH,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '6',
-    orgId: '123',
-    name: 'Молодка',
-    animalId: '678678678',
-    isoId: '678678678',
-    regId: '678678678',
-    activometrId: '678678678',
-    status: COW_STATUS.FRESH,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: getYoungDob(),
-  },
-  {
-    id: '7',
-    orgId: '123',
-    name: 'Сушка',
-    animalId: '567567567',
-    isoId: '567567567',
-    regId: '567567567',
-    activometrId: '567567567',
-    status: COW_STATUS.DRY,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '8',
-    orgId: '123',
-    name: 'Сушка',
-    animalId: '567567567',
-    isoId: '567567567',
-    regId: '567567567',
-    activometrId: '567567567',
-    status: COW_STATUS.PREGNANT,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
-  {
-    id: '9',
-    orgId: '123',
-    name: 'СОтношка',
-    animalId: '567567567',
-    isoId: '567567567',
-    regId: '567567567',
-    activometrId: '567567567',
-    animalEventRelation: [
-      {
-        eventDetail: {
-          type: EVENT_TYPES_ENUM.recheck,
-        },
-      },
-    ],
-    status: COW_STATUS.PREGNANT,
-    gender: ANIMAL_GENDER_ENUM.cow,
-    dob: new Date('2022-12-12'),
-  },
+const BULL: AnimalEventFilterAnimal = {
+  status: BULL_STATUS_ENUM.bull,
+  gender: ANIMAL_GENDER_ENUM.bull,
+  dob: new Date('2022-12-12'),
+};
+
+const LIFECYCLE = [
+  EVENT_TYPES_ENUM.ohota,
+  EVENT_TYPES_ENUM.insemenation,
+  EVENT_TYPES_ENUM.recheck,
+  EVENT_TYPES_ENUM.suhostoi,
+  EVENT_TYPES_ENUM.pozSuhostoi,
+  EVENT_TYPES_ENUM.abort,
+  EVENT_TYPES_ENUM.neosem,
+  EVENT_TYPES_ENUM.calving,
 ];
 
-describe('AnimalForEventFilter', () => {
-  function testtObject(eventType: EVENT_TYPES_ENUM, expectedAnimalsCount: number) {
-    const result = filter(animals, eventType);
-    expect(result.length).toBe(expectedAnimalsCount);
-  }
-  it(`event type: ${EVENT_TYPES_ENUM.abort}`, () => {
-    testtObject(EVENT_TYPES_ENUM.abort, 8);
+function offered(animal: AnimalEventFilterAnimal, settings: typeof SETTINGS | null = SETTINGS) {
+  return LIFECYCLE.filter((type) => filter([animal], type, settings, TODAY).length > 0);
+}
+
+describe('animal event filter', () => {
+  it('a bull gets no lifecycle event, not even heat', () => {
+    expect(offered(BULL)).toEqual([]);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.neosem}`, () => {
-    testtObject(EVENT_TYPES_ENUM.neosem, 8);
+  it('a bull gets biometry and retagging', () => {
+    expect(filter([BULL], EVENT_TYPES_ENUM.biometry, SETTINGS, TODAY)).toEqual([BULL]);
+    expect(filter([BULL], EVENT_TYPES_ENUM.retagging, SETTINGS, TODAY)).toEqual([BULL]);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.insemenation}`, () => {
-    testtObject(EVENT_TYPES_ENUM.insemenation, 4);
+  it('a pregnant cow gets heat, recheck, dry-off, abort, neosem and calving, no insemination', () => {
+    expect(offered(cow(COW_STATUS_ENUM.pregnant))).toEqual([
+      EVENT_TYPES_ENUM.ohota,
+      EVENT_TYPES_ENUM.recheck,
+      EVENT_TYPES_ENUM.suhostoi,
+      EVENT_TYPES_ENUM.abort,
+      EVENT_TYPES_ENUM.neosem,
+      EVENT_TYPES_ENUM.calving,
+    ]);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.calving}`, () => {
-    testtObject(EVENT_TYPES_ENUM.calving, 3);
+  it('an open cow gets insemination and recheck', () => {
+    const types = offered(cow(COW_STATUS_ENUM.open));
+    expect(types).toContain(EVENT_TYPES_ENUM.insemenation);
+    expect(types).toContain(EVENT_TYPES_ENUM.recheck);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.calving);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.recheck}`, () => {
-    testtObject(EVENT_TYPES_ENUM.recheck, 4);
+  it('a cow in heat, a fresh cow, a bred cow and a heifer may be inseminated', () => {
+    [COW_STATUS_ENUM.estrous, COW_STATUS_ENUM.fresh, COW_STATUS_ENUM.bred, COW_STATUS_ENUM.heifer]
+      .map((status) => cow(status))
+      .forEach((animal) => expect(offered(animal)).toContain(EVENT_TYPES_ENUM.insemenation));
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.suhostoi}`, () => {
-    testtObject(EVENT_TYPES_ENUM.suhostoi, 8);
+  it('a culled cow gets neither insemination, neosem nor recheck', () => {
+    const types = offered(cow(COW_STATUS_ENUM.dnb));
+    expect(types).toEqual([EVENT_TYPES_ENUM.ohota]);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.pozSuhostoi}`, () => {
-    testtObject(EVENT_TYPES_ENUM.pozSuhostoi, 1);
+  it('a dry cow gets late dry and calving, no dry-off', () => {
+    const types = offered(cow(COW_STATUS_ENUM.dry));
+    expect(types).toContain(EVENT_TYPES_ENUM.pozSuhostoi);
+    expect(types).toContain(EVENT_TYPES_ENUM.calving);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.suhostoi);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.insemenation);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.perevod}`, () => {
-    testtObject(EVENT_TYPES_ENUM.perevod, 9);
+  it('a cow in late dry gets calving, no late dry and no insemination', () => {
+    const types = offered(cow(COW_STATUS_ENUM.lateDry));
+    expect(types).toContain(EVENT_TYPES_ENUM.calving);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.pozSuhostoi);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.insemenation);
   });
 
-  it(`event type: ${EVENT_TYPES_ENUM.transferOut}`, () => {
-    testtObject(EVENT_TYPES_ENUM.perevod, 9);
+  it('a 14-month-old heifer is not inseminated with a minimum age of 540 days', () => {
+    const heifer = cow(COW_STATUS_ENUM.heifer, '2025-10-19');
+    expect(offered(heifer)).not.toContain(EVENT_TYPES_ENUM.insemenation);
+  });
+
+  it('a heifer exactly at the minimum age may be inseminated', () => {
+    const heifer = cow(COW_STATUS_ENUM.heifer, '2025-06-27');
+    expect(offered(heifer)).toContain(EVENT_TYPES_ENUM.insemenation);
+  });
+
+  it('neosem is offered at any age', () => {
+    const heifer = cow(COW_STATUS_ENUM.open, '2026-02-22');
+    expect(offered(heifer)).toContain(EVENT_TYPES_ENUM.neosem);
+  });
+
+  it('without the root organization settings insemination is not offered', () => {
+    const types = offered(cow(COW_STATUS_ENUM.open), null);
+    expect(types).not.toContain(EVENT_TYPES_ENUM.insemenation);
+    expect(types).toContain(EVENT_TYPES_ENUM.recheck);
+  });
+
+  it('keeps the animals that pass and drops the others', () => {
+    const open = cow(COW_STATUS_ENUM.open);
+    const pregnant = cow(COW_STATUS_ENUM.pregnant);
+    expect(filter([open, pregnant, BULL], EVENT_TYPES_ENUM.insemenation, SETTINGS, TODAY)).toEqual([
+      open,
+    ]);
   });
 });

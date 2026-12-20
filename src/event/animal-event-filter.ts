@@ -1,174 +1,105 @@
-import { AnimalStatus, BaseAnimal } from '../types';
-import { ANIMAL_GENDER_ENUM, COW_STATUS } from '../enums';
-import { getMonthFromDate } from '../helpers/date';
-import { EVENT_TYPES_ENUM } from '../event';
+import { ANIMAL_GENDER_ENUM } from '../enums';
+import { COW_STATUS_ENUM } from '../animals/enums';
+import { EVENT_TYPES_ENUM } from './enums';
+
 /*
+  Offline fallback of the event menu: which event types an animal may get, by its status, gender
+  and age only (no last event, no days since insemination). It is never milder than the backend
+  by status and gender; it can be milder by timing, so the server may still refuse on send.
 
-const filtered = filter(animals, eventType)
-
+  const offered = filter(animals, eventType, rootOrgSettings.events)
 */
 
-class AnimalEventFilter {
-  status = COW_STATUS;
-  defaultCowAge = 12;
+/** Event timings of the root organization's settings that the filter reads. */
+export interface AnimalEventFilterSettings {
+  minInsemenationAgeDays: number;
+}
 
-  private ageFilter<T extends BaseAnimal>(animal: T, availableMinAge: number /*month*/): boolean {
-    const months = getMonthFromDate(animal.dob.toISOString());
-    return months > availableMinAge;
-  }
+/** What the filter reads of an animal; `status` is a `COW_STATUS_ENUM` or bull status value. */
+export interface AnimalEventFilterAnimal {
+  dob: Date | string;
+  gender: ANIMAL_GENDER_ENUM | string;
+  status: string;
+}
 
-  private statusFilter<T extends BaseAnimal>(
-    animal: T,
-    availableStatuses: AnimalStatus[],
-  ): boolean {
-    return availableStatuses.includes(animal.status);
-  }
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-  private genderFilter<T extends BaseAnimal>(
-    animal: T,
-    availableGender: ANIMAL_GENDER_ENUM,
-  ): boolean {
-    return animal.gender === availableGender;
-  }
+const INSEMINATION_STATUSES: string[] = [
+  COW_STATUS_ENUM.heifer,
+  COW_STATUS_ENUM.bred,
+  COW_STATUS_ENUM.open,
+  COW_STATUS_ENUM.fresh,
+  COW_STATUS_ENUM.estrous,
+];
 
-  abortFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    const result: T[] = animals.filter((animal) =>
-      this.genderFilter<T>(animal, ANIMAL_GENDER_ENUM.cow),
-    );
-    return result;
-  }
+/** Statuses a cow must have for each lifecycle event; a missing type has no status rule. */
+const STATUSES_BY_TYPE: Partial<Record<EVENT_TYPES_ENUM, string[]>> = {
+  [EVENT_TYPES_ENUM.calving]: [
+    COW_STATUS_ENUM.pregnant,
+    COW_STATUS_ENUM.dry,
+    COW_STATUS_ENUM.lateDry,
+  ],
+  [EVENT_TYPES_ENUM.recheck]: [
+    COW_STATUS_ENUM.bred,
+    COW_STATUS_ENUM.pregnant,
+    COW_STATUS_ENUM.open,
+  ],
+  [EVENT_TYPES_ENUM.abort]: [COW_STATUS_ENUM.pregnant],
+  [EVENT_TYPES_ENUM.suhostoi]: [COW_STATUS_ENUM.pregnant],
+  [EVENT_TYPES_ENUM.pozSuhostoi]: [COW_STATUS_ENUM.dry],
+};
 
-  neosemFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return this.abortFilter(animals);
-  }
+function isCow(animal: AnimalEventFilterAnimal): boolean {
+  return animal.gender === ANIMAL_GENDER_ENUM.cow;
+}
 
-  weightFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return animals;
-  }
+/** The animal has reached the minimum insemination age on `date`, as the backend counts it. */
+function oldEnough(animal: AnimalEventFilterAnimal, minAgeDays: number, date: Date): boolean {
+  const dob = new Date(animal.dob).getTime();
+  if (Number.isNaN(dob)) return false;
+  return dob <= date.getTime() - minAgeDays * DAY_MS;
+}
 
-  heightFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return animals;
-  }
-
-  fatnessFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return animals;
-  }
-
-  insemenationFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    const result = animals.filter((animal) => {
-      const genderOk = this.genderFilter(animal, ANIMAL_GENDER_ENUM.cow);
-      const statusOk = this.statusFilter(animal, [
-        this.status.HEIFER,
-        this.status.BRED,
-        this.status.OPEN,
-        this.status.FRESH,
-      ]);
-      const ageOk = this.ageFilter(animal, this.defaultCowAge);
-      if (genderOk && statusOk && ageOk) {
-        return animal;
-      }
-    });
-
-    return result;
-  }
-
-  calvingFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    const result = animals.filter((animal) => {
-      const genderOk = this.genderFilter(animal, ANIMAL_GENDER_ENUM.cow);
-      const statusOk = this.statusFilter(animal, [this.status.DRY, this.status.PREGNANT]);
-      const ageOk = this.ageFilter(animal, this.defaultCowAge);
-
-      if (genderOk && statusOk && ageOk) {
-        return animal;
-      }
-    });
-    return result;
-  }
-
-  recheckFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    const result = animals.filter((animal) => {
-      const genderOk = this.genderFilter(animal, ANIMAL_GENDER_ENUM.cow);
-      const ageOk = this.ageFilter(animal, this.defaultCowAge);
-
-      let availableStatus = [this.status.BRED, this.status.PREGNANT, this.status.DRY];
-      if (animal.animalEventRelation) {
-        const previousRechecks = animal.animalEventRelation.filter((row) => {
-          return row.eventDetail.type === EVENT_TYPES_ENUM.recheck;
-        });
-        if (previousRechecks.length == 0) {
-          availableStatus = [this.status.BRED];
-        }
-      }
-      const statusOk = this.statusFilter(animal, availableStatus);
-
-      if (genderOk && statusOk && ageOk) {
-        return animal;
-      }
-    });
-    return result;
-  }
-
-  suhostoiFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return this.abortFilter(animals);
-  }
-
-  pozSuhostoiFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    const result = animals.filter((animal) => {
-      const genderOk = this.genderFilter(animal, ANIMAL_GENDER_ENUM.cow);
-      const statusOk = this.statusFilter(animal, [this.status.DRY]);
-      const ageOk = this.ageFilter(animal, this.defaultCowAge);
-
-      if (genderOk && statusOk && ageOk) {
-        return animal;
-      }
-    });
-    return result;
-  }
-
-  transferOutFilter<T extends BaseAnimal>(animals: T[]): T[] {
-    return animals;
-  }
-
-  perevodFilter<T extends BaseAnimal>(animals: T[]) {
-    return animals;
-  }
-
-  treatmentFilter<T extends BaseAnimal>(animals: T[]) {
-    return animals;
-  }
-
-  filter<T extends BaseAnimal>(animals: T[], eventType: EVENT_TYPES_ENUM) {
-    switch (eventType) {
-      case EVENT_TYPES_ENUM.abort:
-        return this.abortFilter(animals);
-      case EVENT_TYPES_ENUM.neosem:
-        return this.neosemFilter(animals);
-      case EVENT_TYPES_ENUM.insemenation:
-        return this.insemenationFilter(animals);
-      case EVENT_TYPES_ENUM.calving:
-        return this.calvingFilter(animals);
-      case EVENT_TYPES_ENUM.recheck:
-        return this.recheckFilter(animals);
-      case EVENT_TYPES_ENUM.suhostoi:
-        return this.suhostoiFilter(animals);
-      case EVENT_TYPES_ENUM.pozSuhostoi:
-        return this.pozSuhostoiFilter(animals);
-      case EVENT_TYPES_ENUM.perevod:
-        return this.perevodFilter(animals);
-      case EVENT_TYPES_ENUM.transferOut:
-        return this.transferOutFilter(animals);
-      case EVENT_TYPES_ENUM.treatment:
-        return this.treatmentFilter(animals);
-      case EVENT_TYPES_ENUM.ohota:
-        return this.weightFilter(animals);
-      default:
-        return animals;
-    }
+function allowed(
+  animal: AnimalEventFilterAnimal,
+  eventType: EVENT_TYPES_ENUM,
+  settings: AnimalEventFilterSettings | null | undefined,
+  date: Date,
+): boolean {
+  switch (eventType) {
+    case EVENT_TYPES_ENUM.insemenation:
+      // without the root organization's settings the minimum age is unknown: not offered
+      if (!settings || !Number.isFinite(settings.minInsemenationAgeDays)) return false;
+      return (
+        isCow(animal) &&
+        INSEMINATION_STATUSES.includes(animal.status) &&
+        oldEnough(animal, settings.minInsemenationAgeDays, date)
+      );
+    case EVENT_TYPES_ENUM.calving:
+    case EVENT_TYPES_ENUM.recheck:
+    case EVENT_TYPES_ENUM.abort:
+    case EVENT_TYPES_ENUM.suhostoi:
+    case EVENT_TYPES_ENUM.pozSuhostoi:
+      return isCow(animal) && (STATUSES_BY_TYPE[eventType] as string[]).includes(animal.status);
+    case EVENT_TYPES_ENUM.neosem:
+      return isCow(animal) && animal.status !== COW_STATUS_ENUM.dnb;
+    case EVENT_TYPES_ENUM.ohota:
+      return isCow(animal);
+    default:
+      // biometry, retagging, movements, treatment: any animal
+      return true;
   }
 }
 
-const f = new AnimalEventFilter();
-
-export function filter<T extends BaseAnimal>(animals: T[], eventType: EVENT_TYPES_ENUM) {
-  return f.filter(animals, eventType);
+/**
+ * Animals that may get `eventType` on `date` (today by default). `settings` are the root
+ * organization's event settings; without them insemination is not offered.
+ */
+export function filter<T extends AnimalEventFilterAnimal>(
+  animals: T[],
+  eventType: EVENT_TYPES_ENUM,
+  settings: AnimalEventFilterSettings | null | undefined,
+  date: Date = new Date(),
+): T[] {
+  return animals.filter((animal) => allowed(animal, eventType, settings, date));
 }

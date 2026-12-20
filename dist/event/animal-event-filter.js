@@ -2,145 +2,71 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.filter = void 0;
 const enums_1 = require("../enums");
-const date_1 = require("../helpers/date");
-const event_1 = require("../event");
-/*
-
-const filtered = filter(animals, eventType)
-
-*/
-class AnimalEventFilter {
-    constructor() {
-        this.status = enums_1.COW_STATUS;
-        this.defaultCowAge = 12;
-    }
-    ageFilter(animal, availableMinAge /*month*/) {
-        const months = (0, date_1.getMonthFromDate)(animal.dob.toISOString());
-        return months > availableMinAge;
-    }
-    statusFilter(animal, availableStatuses) {
-        return availableStatuses.includes(animal.status);
-    }
-    genderFilter(animal, availableGender) {
-        return animal.gender === availableGender;
-    }
-    abortFilter(animals) {
-        const result = animals.filter((animal) => this.genderFilter(animal, enums_1.ANIMAL_GENDER_ENUM.cow));
-        return result;
-    }
-    neosemFilter(animals) {
-        return this.abortFilter(animals);
-    }
-    weightFilter(animals) {
-        return animals;
-    }
-    heightFilter(animals) {
-        return animals;
-    }
-    fatnessFilter(animals) {
-        return animals;
-    }
-    insemenationFilter(animals) {
-        const result = animals.filter((animal) => {
-            const genderOk = this.genderFilter(animal, enums_1.ANIMAL_GENDER_ENUM.cow);
-            const statusOk = this.statusFilter(animal, [
-                this.status.HEIFER,
-                this.status.BRED,
-                this.status.OPEN,
-                this.status.FRESH,
-            ]);
-            const ageOk = this.ageFilter(animal, this.defaultCowAge);
-            if (genderOk && statusOk && ageOk) {
-                return animal;
-            }
-        });
-        return result;
-    }
-    calvingFilter(animals) {
-        const result = animals.filter((animal) => {
-            const genderOk = this.genderFilter(animal, enums_1.ANIMAL_GENDER_ENUM.cow);
-            const statusOk = this.statusFilter(animal, [this.status.DRY, this.status.PREGNANT]);
-            const ageOk = this.ageFilter(animal, this.defaultCowAge);
-            if (genderOk && statusOk && ageOk) {
-                return animal;
-            }
-        });
-        return result;
-    }
-    recheckFilter(animals) {
-        const result = animals.filter((animal) => {
-            const genderOk = this.genderFilter(animal, enums_1.ANIMAL_GENDER_ENUM.cow);
-            const ageOk = this.ageFilter(animal, this.defaultCowAge);
-            let availableStatus = [this.status.BRED, this.status.PREGNANT, this.status.DRY];
-            if (animal.animalEventRelation) {
-                const previousRechecks = animal.animalEventRelation.filter((row) => {
-                    return row.eventDetail.type === event_1.EVENT_TYPES_ENUM.recheck;
-                });
-                if (previousRechecks.length == 0) {
-                    availableStatus = [this.status.BRED];
-                }
-            }
-            const statusOk = this.statusFilter(animal, availableStatus);
-            if (genderOk && statusOk && ageOk) {
-                return animal;
-            }
-        });
-        return result;
-    }
-    suhostoiFilter(animals) {
-        return this.abortFilter(animals);
-    }
-    pozSuhostoiFilter(animals) {
-        const result = animals.filter((animal) => {
-            const genderOk = this.genderFilter(animal, enums_1.ANIMAL_GENDER_ENUM.cow);
-            const statusOk = this.statusFilter(animal, [this.status.DRY]);
-            const ageOk = this.ageFilter(animal, this.defaultCowAge);
-            if (genderOk && statusOk && ageOk) {
-                return animal;
-            }
-        });
-        return result;
-    }
-    transferOutFilter(animals) {
-        return animals;
-    }
-    perevodFilter(animals) {
-        return animals;
-    }
-    treatmentFilter(animals) {
-        return animals;
-    }
-    filter(animals, eventType) {
-        switch (eventType) {
-            case event_1.EVENT_TYPES_ENUM.abort:
-                return this.abortFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.neosem:
-                return this.neosemFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.insemenation:
-                return this.insemenationFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.calving:
-                return this.calvingFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.recheck:
-                return this.recheckFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.suhostoi:
-                return this.suhostoiFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.pozSuhostoi:
-                return this.pozSuhostoiFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.perevod:
-                return this.perevodFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.transferOut:
-                return this.transferOutFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.treatment:
-                return this.treatmentFilter(animals);
-            case event_1.EVENT_TYPES_ENUM.ohota:
-                return this.weightFilter(animals);
-            default:
-                return animals;
-        }
+const enums_2 = require("../animals/enums");
+const enums_3 = require("./enums");
+const DAY_MS = 24 * 60 * 60 * 1000;
+const INSEMINATION_STATUSES = [
+    enums_2.COW_STATUS_ENUM.heifer,
+    enums_2.COW_STATUS_ENUM.bred,
+    enums_2.COW_STATUS_ENUM.open,
+    enums_2.COW_STATUS_ENUM.fresh,
+    enums_2.COW_STATUS_ENUM.estrous,
+];
+/** Statuses a cow must have for each lifecycle event; a missing type has no status rule. */
+const STATUSES_BY_TYPE = {
+    [enums_3.EVENT_TYPES_ENUM.calving]: [
+        enums_2.COW_STATUS_ENUM.pregnant,
+        enums_2.COW_STATUS_ENUM.dry,
+        enums_2.COW_STATUS_ENUM.lateDry,
+    ],
+    [enums_3.EVENT_TYPES_ENUM.recheck]: [
+        enums_2.COW_STATUS_ENUM.bred,
+        enums_2.COW_STATUS_ENUM.pregnant,
+        enums_2.COW_STATUS_ENUM.open,
+    ],
+    [enums_3.EVENT_TYPES_ENUM.abort]: [enums_2.COW_STATUS_ENUM.pregnant],
+    [enums_3.EVENT_TYPES_ENUM.suhostoi]: [enums_2.COW_STATUS_ENUM.pregnant],
+    [enums_3.EVENT_TYPES_ENUM.pozSuhostoi]: [enums_2.COW_STATUS_ENUM.dry],
+};
+function isCow(animal) {
+    return animal.gender === enums_1.ANIMAL_GENDER_ENUM.cow;
+}
+/** The animal has reached the minimum insemination age on `date`, as the backend counts it. */
+function oldEnough(animal, minAgeDays, date) {
+    const dob = new Date(animal.dob).getTime();
+    if (Number.isNaN(dob))
+        return false;
+    return dob <= date.getTime() - minAgeDays * DAY_MS;
+}
+function allowed(animal, eventType, settings, date) {
+    switch (eventType) {
+        case enums_3.EVENT_TYPES_ENUM.insemenation:
+            // without the root organization's settings the minimum age is unknown: not offered
+            if (!settings || !Number.isFinite(settings.minInsemenationAgeDays))
+                return false;
+            return (isCow(animal) &&
+                INSEMINATION_STATUSES.includes(animal.status) &&
+                oldEnough(animal, settings.minInsemenationAgeDays, date));
+        case enums_3.EVENT_TYPES_ENUM.calving:
+        case enums_3.EVENT_TYPES_ENUM.recheck:
+        case enums_3.EVENT_TYPES_ENUM.abort:
+        case enums_3.EVENT_TYPES_ENUM.suhostoi:
+        case enums_3.EVENT_TYPES_ENUM.pozSuhostoi:
+            return isCow(animal) && STATUSES_BY_TYPE[eventType].includes(animal.status);
+        case enums_3.EVENT_TYPES_ENUM.neosem:
+            return isCow(animal) && animal.status !== enums_2.COW_STATUS_ENUM.dnb;
+        case enums_3.EVENT_TYPES_ENUM.ohota:
+            return isCow(animal);
+        default:
+            // biometry, retagging, movements, treatment: any animal
+            return true;
     }
 }
-const f = new AnimalEventFilter();
-function filter(animals, eventType) {
-    return f.filter(animals, eventType);
+/**
+ * Animals that may get `eventType` on `date` (today by default). `settings` are the root
+ * organization's event settings; without them insemination is not offered.
+ */
+function filter(animals, eventType, settings, date = new Date()) {
+    return animals.filter((animal) => allowed(animal, eventType, settings, date));
 }
 exports.filter = filter;
