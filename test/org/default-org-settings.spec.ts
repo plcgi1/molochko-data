@@ -6,6 +6,10 @@ describe('default org settings', () => {
     expect(CDefaultOrgSettings.events.reproductionOutcomeDays).toBe(40);
   });
 
+  it('waits for a heat up to 24 days after an open pregnancy check', () => {
+    expect(CDefaultOrgSettings.events.periodHeatAfterOpenRecheck).toEqual([0, 24]);
+  });
+
   it('is exported through the org barrel', () => {
     expect(data.orgConstants.CDefaultOrgSettings).toBe(CDefaultOrgSettings);
   });
