@@ -10,6 +10,10 @@ describe('default org settings', () => {
     expect(CDefaultOrgSettings.events.periodHeatAfterOpenRecheck).toEqual([0, 24]);
   });
 
+  it('waits for the next heat 18-24 days after a heat without an insemination', () => {
+    expect(CDefaultOrgSettings.events.periodNextHeat).toEqual([18, 24]);
+  });
+
   it('is exported through the org barrel', () => {
     expect(data.orgConstants.CDefaultOrgSettings).toBe(CDefaultOrgSettings);
   });

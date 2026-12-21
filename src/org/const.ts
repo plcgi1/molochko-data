@@ -10,6 +10,8 @@ export const CDefaultOrgSettings = {
     minInsemenationAgeDays: 540,
     periodFirstHeatAfterBirth: [300, 450],
     periodInsemenationAfterOhota: [0, 1],
+    // days after a heat without an insemination in which the next heat is awaited
+    periodNextHeat: [18, 24],
     periodForRecheckAfterInsemenation: [30, 220],
     // days after the end of an HDR period before its PR and CR are shown (ADR-0005)
     reproductionOutcomeDays: 40,
