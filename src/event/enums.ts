@@ -127,6 +127,7 @@ export enum EVENT_TYPES_ENUM {
   transferOut = 'transferOut', // выбытие
   treatment = 'treatment', // лечение
   diagnosis = 'diagnosis', // диагноз
+  exam = 'exam', // осмотр
 
   retagging = 'retagging', // перебирковка
   changeGroup = 'changeGroup', // смена группы
@@ -147,6 +148,7 @@ export const EVENT_GROUP_BY_TYPE: Record<EVENT_TYPES_ENUM, EVENT_GROUPS> = {
   [EVENT_TYPES_ENUM.calving]: EVENT_GROUPS.lifecycle,
   [EVENT_TYPES_ENUM.treatment]: EVENT_GROUPS.veterinary,
   [EVENT_TYPES_ENUM.diagnosis]: EVENT_GROUPS.veterinary,
+  [EVENT_TYPES_ENUM.exam]: EVENT_GROUPS.veterinary,
   [EVENT_TYPES_ENUM.perevod]: EVENT_GROUPS.movement,
   [EVENT_TYPES_ENUM.changeGroup]: EVENT_GROUPS.movement,
   [EVENT_TYPES_ENUM.transferOut]: EVENT_GROUPS.movement, // выбытие
@@ -158,7 +160,7 @@ export const EVENT_GROUP_BY_TYPE: Record<EVENT_TYPES_ENUM, EVENT_GROUPS> = {
 /**
  * Whether a type can be planned on a saved working list. A Record, so a new
  * EVENT_TYPES_ENUM value must decide. Calving, abort, neosem and legacy prodazha
- * are lifecycle facts, not planned work.
+ * are lifecycle facts, not planned work; an exam is asked for by the events feed.
  */
 export const EVENT_PLANNABLE_BY_TYPE: Record<EVENT_TYPES_ENUM, boolean> = {
   [EVENT_TYPES_ENUM.calving]: false,
@@ -175,9 +177,57 @@ export const EVENT_PLANNABLE_BY_TYPE: Record<EVENT_TYPES_ENUM, boolean> = {
   [EVENT_TYPES_ENUM.transferOut]: true,
   [EVENT_TYPES_ENUM.treatment]: true,
   [EVENT_TYPES_ENUM.diagnosis]: true,
+  [EVENT_TYPES_ENUM.exam]: false,
   [EVENT_TYPES_ENUM.retagging]: true,
   [EVENT_TYPES_ENUM.changeGroup]: true,
 };
+
+/** Why an animal is examined (`exam` event). `noHeat` is for cows only; the consumer checks it. */
+export enum EXAM_REASON_ENUM {
+  noHeat = 'noHeat', // нет охоты
+  other = 'other', // другое
+}
+
+/** Result of an exam; which results a reason allows is EXAM_RESULTS_BY_REASON. */
+export enum EXAM_RESULT_ENUM {
+  normal = 'normal', // без отклонений
+  noCycle = 'noCycle', // нет цикла
+  cyst = 'cyst', // киста яичника
+  inHeat = 'inHeat', // сейчас в охоте
+  pregnant = 'pregnant', // возможно стельная
+  disease = 'disease', // найдена болезнь
+  other = 'other', // другое
+  problem = 'problem', // найдено отклонение
+}
+
+/** Results allowed for each exam reason, in the order of the form. */
+export const EXAM_RESULTS_BY_REASON: Record<EXAM_REASON_ENUM, EXAM_RESULT_ENUM[]> = {
+  [EXAM_REASON_ENUM.noHeat]: [
+    EXAM_RESULT_ENUM.normal,
+    EXAM_RESULT_ENUM.noCycle,
+    EXAM_RESULT_ENUM.cyst,
+    EXAM_RESULT_ENUM.inHeat,
+    EXAM_RESULT_ENUM.pregnant,
+    EXAM_RESULT_ENUM.disease,
+    EXAM_RESULT_ENUM.other,
+  ],
+  [EXAM_REASON_ENUM.other]: [EXAM_RESULT_ENUM.normal, EXAM_RESULT_ENUM.problem],
+};
+
+/** Results that need a comment: the reason `other` needs one for every result. */
+export const EXAM_RESULTS_WITH_COMMENT: EXAM_RESULT_ENUM[] = [
+  EXAM_RESULT_ENUM.other,
+  EXAM_RESULT_ENUM.problem,
+];
+
+/** Results whose next step is another event on the exam day, so they take no next exam date. */
+export const EXAM_RESULTS_WITHOUT_NEXT_DATE: EXAM_RESULT_ENUM[] = [
+  EXAM_RESULT_ENUM.inHeat,
+  EXAM_RESULT_ENUM.pregnant,
+];
+
+/** Days after the exam day a next exam may be planned on: from 1 to this. */
+export const EXAM_NEXT_DATE_MAX_DAYS = 180;
 
 /** Event types a plan may use, in EVENT_TYPES_ENUM order. */
 export const PLANNABLE_EVENT_TYPES = Object.values(EVENT_TYPES_ENUM).filter(

@@ -20,13 +20,14 @@ describe('plannable event types', () => {
     ).toEqual([]);
   });
 
-  it('refuses calving, abort, neosem and legacy prodazha', () => {
+  it('refuses calving, abort, neosem, exam and legacy prodazha', () => {
     [
       EVENT_TYPES_ENUM.calving,
       EVENT_TYPES_ENUM.abort,
       EVENT_TYPES_ENUM.neosem,
+      EVENT_TYPES_ENUM.exam,
       EVENT_TYPES_ENUM.prodazha,
     ].forEach((type) => expect(EVENT_PLANNABLE_BY_TYPE[type]).toBe(false));
-    expect(PLANNABLE_EVENT_TYPES).toHaveLength(Object.values(EVENT_TYPES_ENUM).length - 4);
+    expect(PLANNABLE_EVENT_TYPES).toHaveLength(Object.values(EVENT_TYPES_ENUM).length - 5);
   });
 });

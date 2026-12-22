@@ -45,6 +45,7 @@ describe('event groups', () => {
       'prodazha',
     ]);
     expect(EVENT_GROUP_BY_TYPE[EVENT_TYPES_ENUM.treatment]).toBe(EVENT_GROUPS.veterinary);
+    expect(EVENT_BY_GROUPS[EVENT_GROUPS.veterinary]).toEqual(['treatment', 'diagnosis', 'exam']);
     expect(EVENT_BY_GROUPS[EVENT_GROUPS.other]).toEqual(['biometry', 'retagging']);
   });
 });
